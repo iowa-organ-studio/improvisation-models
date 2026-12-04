@@ -1,0 +1,32 @@
+!!! Title: Ave Maris Stella
+!!! Number: 1
+!!! Level: 2
+!!! Voices: 5
+**kern	**kern	**kern	**kern	**kern
+*staff5	*staff4	*staff3	*staff2	*staff1
+*clefF4	*clefF4	*clefF4	*clefG2	*clefG2
+*k[b-]	*k[b-]	*k[b-]	*k[b-]	*k[b-]
+*met(c)	*met(c)	*met(c)	*met(c)	*met(c)
+*d:	*d:	*d:	*d:	*d:
+=2	=	=	=	=
+8DL	1A	2D	2f	2dd
+8F	.	.	.	.
+8E	.	.	.	.
+8DJ	.	.	.	.
+2C#	.	2A	4e	2ee
+.	.	.	8aL	.
+.	.	.	8gJ	.
+=3	=	=	=	=
+8DL	2A	2A	2f#m	1dd
+8E	.	.	.	.
+8D	.	.	.	.
+8CJ	.	.	.	.
+2BB#	2G	2B	8gL	.
+.	.	.	8a	.
+.	.	.	8gM	.
+.	.	.	8fJ	.
+=4	=	=	=	=
+.	.	.	8fqq(	.
+2C	2G	2G	2e)	2cc
+*-	*-	*-	*-	*-
+!!!system-decoration: {(s1,s2)},s3,{(s4,s5)}
