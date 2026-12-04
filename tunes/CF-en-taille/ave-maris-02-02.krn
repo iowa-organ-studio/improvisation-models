@@ -1,0 +1,51 @@
+!!! Title: Ave Maris Stella
+!!! Number: 2
+!!! Level: 2
+!!! Voices: 5
+**kern	**kern	**kern	**kern	**kern
+*staff5	*staff4	*staff3	*staff2	*staff1
+*clefF4	*clefF4	*clefF4	*clefG2	*clefG2
+*k[b-]	*k[b-]	*k[b-]	*k[b-]	*k[b-]
+*met(c)	*met(c)	*met(c)	*met(c)	*met(c)
+*d:	*d:	*d:	*d:	*d:
+=4	=	=	=	=
+8CL	8GL	2G	4e	8ccL
+8D	8FJ	.	.	8b
+8C	2E	.	2g	8cc
+8BBJ	.	.	.	8ddJ
+4AA	.	2A	.	4.ccM
+4F[	4A[	.	4f	.
+.	.	.	.	16ddL
+.	.	.	.	16eeJ
+=5	=	=	=	=
+2F]	2A]	2c	2a	8ffL
+.	.	.	.	8ggJ
+.	.	.	.	4aa
+4r	2G	2B	4b	2dd
+4GG	.	.	4b[	.
+=6	=	=	=	=
+2C	4.E	2c	4b]	8eeL
+.	.	.	.	8gg
+.	.	.	4a	8ffM
+.	8F	.	.	8eeJ
+8BBL	2G[	2d	2b	2dM
+8GG	.	.	.	.
+8AA	.	.	.	.
+8BBJ	.	.	.	.
+=7	=	=	=	=
+8CL	2G]	2c	1g	2ee
+8D	.	.	.	.
+8E	.	.	.	.
+8FJ	.	.	.	.
+2G[	2G	2B	.	4dd
+.	.	.	.	8eeLm
+.	.	.	.	8ddJ
+=8	=	=	=	=
+4G]	4A	2A	4e	4cc#m
+4F	4d	.	4f	2dd
+2E	2e	2G	2gW	.
+.	.	.	.	4cc#
+=9	=	=	=	=
+2D	2A	2A	2f#	2dd
+*-	*-	*-	*-	*-
+!!!system-decoration: {(s1,s2)},s3,{(s4,s5)}
