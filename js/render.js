@@ -107,7 +107,7 @@ console.log('rendering with pageWidth:', pageWidth);
 
     pageMarginTop: 10,
     pageMarginBottom: 10,
-    pageMarginLeft: 12,
+    pageMarginLeft: 65,
     pageMarginRight: 12,
 
     noJustification: false,
@@ -122,6 +122,35 @@ console.log('rendering with pageWidth:', pageWidth);
     toolkit.renderToSVG(1, {});
 
   targetElement.innerHTML = svg;
+
+  // Highlight the cantus firmus staff in each measure, behind the notation.
+  if (options.highlightCantus) {
+    const voiceCount = Number(krnText.match(/^!!!\s*Voices:\s*([45])\s*$/m)?.[1]);
+    const cantusSpine = voiceCount === 5 ? 3 : voiceCount === 4 ? 2 : 0;
+    for (const measure of targetElement.querySelectorAll('g.measure')) {
+      const staves = Array.from(measure.querySelectorAll('g.staff'));
+      // Humdrum spines run bottom-to-top; SVG staves run top-to-bottom.
+      const staff = cantusSpine && staves.length === voiceCount
+        ? staves[voiceCount - cantusSpine] : null;
+      if (!staff) continue;
+      const lines = Array.from(staff.children).filter(el => el.localName === 'path');
+      if (!lines.length) continue;
+      const bounds = lines.map(line => line.getBBox());
+      const x = Math.min(...bounds.map(b => b.x));
+      const y = Math.min(...bounds.map(b => b.y));
+      const right = Math.max(...bounds.map(b => b.x + b.width));
+      const bottom = Math.max(...bounds.map(b => b.y + b.height));
+      if (right <= x || bottom <= y) continue;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y - (bottom - y) / 8);
+      rect.setAttribute('width', right - x);
+      rect.setAttribute('height', (bottom - y) * 1.25);
+      rect.setAttribute('fill', '#f8edc7');
+      rect.setAttribute('pointer-events', 'none');
+      staff.insertBefore(rect, staff.firstChild);
+    }
+  }
 }
 
 export async function renderKrn(

@@ -1255,3 +1255,18 @@ hr{
     }
 
 }
+
+/* French cantus en taille controls */
+#octaveControls[hidden], #voiceFilterControls[hidden] { display: none !important; }
+.cf-en-taille .hero-cta-row { flex-wrap: wrap; }
+#octaveControls button:disabled { opacity: .35; cursor: default; transform: none; box-shadow: none; }
+
+#cantusHighlightControl:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .8rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+#highlightCantus { accent-color: #b99a23; margin: 0; }
