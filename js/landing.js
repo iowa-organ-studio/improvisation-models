@@ -1,15 +1,24 @@
 
 async function init() {
-  const response = await fetch('landing/models.json');
+  const container = document.querySelector('.models-container');
+  let data;
 
-  if (!response.ok) {
-    throw new Error('Could not load landing/models.json');
+  try {
+    const response = await fetch('landing/models.json');
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} loading landing/models.json`);
+    }
+
+    data = await response.json();
+  } catch (err) {
+    console.error(err);
+    container.textContent = 'Sorry, the list of models could not be loaded. Please refresh the page.';
+    container.style.cssText = 'text-align:center;padding:24px;';
+    return;
   }
 
-  const data = await response.json();
-  const container = document.querySelector('.models-container');
-
-  container.innerHTML = '';
+  let html = '';
 
   data.models.forEach(item => {
     let href;
@@ -26,7 +35,7 @@ async function init() {
       buttonText = 'Start Training →';
     }
 
-    container.innerHTML += `
+    html += `
       <a class="model-card" href="${href}">
         <div class="model-left">
           <h2>${item.title}</h2>
@@ -48,6 +57,8 @@ async function init() {
       </a>
     `;
   });
+
+  container.innerHTML = html;
 }
 
 init();
