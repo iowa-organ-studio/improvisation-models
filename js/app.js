@@ -44,6 +44,35 @@ let phraseToneCache = {};
 let phraseDifficultyCache = {};
 let phraseAccidentalCountCache = {};
 let phraseFinalCache = {};
+let phraseVoicesCache = {};
+
+// French Cantus Firmus en taille controls
+let enabledVoiceCounts = new Set([4, 5]);
+let cfOctaveUp = false;
+let highlightCantus = true;
+
+function isCfEnTaille() {
+    return currentModel === 'CF-en-taille';
+}
+
+// Shift every pitch in a **kern text up one octave.
+function shiftKernUpOctave(krnText) {
+    return krnText.split(/\r?\n/).map(line => {
+        if (!line || /^[!*=]/.test(line)) return line;
+        return line.split('\t').map(field =>
+            field.split(' ').map(tok => {
+                if (!tok || /^[.*=!]/.test(tok)) return tok;
+                return tok.replace(/^([^a-zA-Z]*)([a-gA-G])\2*/, (m, pre, ch) => {
+                    const run = m.slice(pre.length);
+                    const up = ch === ch.toLowerCase()
+                        ? run + ch
+                        : (run.length === 1 ? ch.toLowerCase() : run.slice(1));
+                    return pre + up;
+                });
+            }).join(' ')
+        ).join('\t');
+    }).join('\n');
+}
 
 
 
@@ -130,6 +159,7 @@ async function loadPhrases() {
     phraseDifficultyCache = {};
     phraseAccidentalCountCache = {};
     phraseFinalCache = {};
+    phraseVoicesCache = {};
 
     for (const family of phrases) {
 
@@ -142,6 +172,9 @@ async function loadPhrases() {
                 await loadText(path);
 
             phraseKeyCache[family] = text;
+
+            const vm = text.match(/^!!!\s*Voices:\s*(\d+)/m);
+            phraseVoicesCache[family] = vm ? Number(vm[1]) : null;
 
             if (currentModel === 'Venetian-Toccata') {
 
@@ -169,6 +202,19 @@ async function loadPhrases() {
 }
 
 function randomPhrase() {
+
+    if (isCfEnTaille()) {
+
+        const byVoices = phrases.filter(family => {
+            const v = phraseVoicesCache[family];
+            return v === null || v === undefined ||
+                enabledVoiceCounts.has(v);
+        });
+
+        const pool = byVoices.length ? byVoices : phrases;
+
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
 
     if (currentModel === 'Venetian-Toccata') {
 
@@ -1404,11 +1450,14 @@ function renderAll() {
 
         renderKrn(
             toolkit2,
-            level2Display,
+            isCfEnTaille() && cfOctaveUp
+                ? shiftKernUpOctave(level2Display)
+                : level2Display,
             level2Container,
             {
                 scale: getNumber('l2ScaleValue'),
-                spacing: getNumber('l2SpacingValue')
+                spacing: getNumber('l2SpacingValue'),
+                highlightCantus: isCfEnTaille() && highlightCantus
             },
             computeVerovioTranspose()
         );
@@ -1588,6 +1637,10 @@ function wireFbModeButtons() {
 
 function buildLevel2ClefOverrideKrn() {
 
+    if (isCfEnTaille()) {
+        return enforceCfClefs(level2Text);
+    }
+
     const lines = level2Text.split(/\r?\n/);
 
     return lines.map(line => {
@@ -1765,6 +1818,100 @@ function wireDifficultyButtons() {
     }
 }
 
+
+// Fixed clefs, top to bottom: treble, treble, bass (cantus firmus),
+// bass [, bass for five voices].
+function enforceCfClefs(krnText) {
+
+    const voices = Number(krnText.match(/^!!!\s*Voices:\s*(\d+)/m)?.[1]);
+
+    const clefs = voices === 5
+        ? ['F4', 'F4', 'F4', 'G2', 'G2']   // spines run bottom to top
+        : ['F4', 'F4', 'G2', 'G2'];
+
+    let done = false;
+
+    return krnText.split(/\r?\n/).map(line => {
+
+        if (done || !/^\*clef/.test(line)) return line;
+
+        const fields = line.split('\t');
+
+        if (fields.length !== clefs.length) return line;
+
+        done = true;
+
+        return fields.map((f, i) => '*clef' + clefs[i]).join('\t');
+
+    }).join('\n');
+}
+
+function wireCfEnTailleControls() {
+
+    const on = isCfEnTaille();
+
+    document.body.classList.toggle('cf-en-taille', on);
+
+    const voiceCard = document.getElementById('voiceFilterControls');
+    const octaveCard = document.getElementById('octaveControls');
+    const highlightLabel = document.getElementById('cantusHighlightControl');
+
+    if (voiceCard) voiceCard.hidden = !on;
+    if (octaveCard) octaveCard.hidden = !on;
+    if (highlightLabel) highlightLabel.hidden = !on;
+
+    if (!on) return;
+
+    // No clef changers for this model: the clefs are fixed.
+    const clefBar = document.getElementById('level2VerovioClefControls');
+    if (clefBar) clefBar.style.display = 'none';
+
+    // Voice-count buttons replace Major / Minor for this model.
+    const modeCard = document.getElementById('modeFilterCard');
+    if (modeCard) modeCard.style.display = 'none';
+
+    voiceCard.querySelectorAll('button[data-voices]').forEach(btn => {
+        const n = Number(btn.dataset.voices);
+        btn.addEventListener('click', () => {
+            if (enabledVoiceCounts.has(n)) enabledVoiceCounts.delete(n);
+            else enabledVoiceCounts.add(n);
+            btn.classList.toggle('selected', enabledVoiceCounts.has(n));
+            btn.setAttribute('aria-pressed', String(enabledVoiceCounts.has(n)));
+        });
+    });
+
+    // +8va is pressable once; -8va only after +8va (as in the unmeasured preludes).
+    const up = document.getElementById('octaveUp');
+    const down = document.getElementById('octaveDown');
+
+    function refreshOctave() {
+        up.disabled = cfOctaveUp;
+        down.disabled = !cfOctaveUp;
+    }
+
+    up.addEventListener('click', e => {
+        e.preventDefault();
+        cfOctaveUp = true;
+        refreshOctave();
+        renderAll();
+    });
+
+    down.addEventListener('click', e => {
+        e.preventDefault();
+        cfOctaveUp = false;
+        refreshOctave();
+        renderAll();
+    });
+
+    refreshOctave();
+
+    const box = document.getElementById('highlightCantus');
+    box.checked = highlightCantus;
+    box.addEventListener('change', () => {
+        highlightCantus = box.checked;
+        renderAll();
+    });
+}
 
 function wireModeButtons() {
 
@@ -2059,6 +2206,7 @@ console.log('Toolkit 2 created');
     syncClefRadios();
     wireKeyButtons();
     wireModeButtons();
+    wireCfEnTailleControls();
     wireDifficultyButtons();
     refreshKeyButtonsUI();
     wireFbModeButtons();

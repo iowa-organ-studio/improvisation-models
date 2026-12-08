@@ -100,12 +100,6 @@
 
         </div>
 
-
-        <div class="transpose-toolbar-card" id="octaveControls" hidden>
-          <button id="octaveDown" title="Octave down">−8va</button>
-          <button id="octaveUp" title="Octave up">+8va</button>
-        </div>
-
         <!-- VENETIAN DIFFICULTY FILTER -->
 
         <div class="difficulty-filter-card" id="difficultyFilterCard">
@@ -306,6 +300,10 @@
 
         <div class="summary-title">
           Foreground
+          <span id="octaveControls" class="cf-octave" hidden>
+            <button type="button" id="octaveUp" title="Octave up">+8va</button>
+            <button type="button" id="octaveDown" title="Octave down">−8va</button>
+          </span>
           <label id="cantusHighlightControl" hidden>
             <input type="checkbox" id="highlightCantus" checked>
             Highlight Cantus Firmus

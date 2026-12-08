@@ -1259,6 +1259,8 @@ hr{
 /* French cantus en taille controls */
 #octaveControls[hidden], #voiceFilterControls[hidden] { display: none !important; }
 .cf-en-taille .hero-cta-row { flex-wrap: wrap; }
+#octaveControls.cf-octave { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
+#octaveControls.cf-octave button { font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid #c9b46a; background: #f3e3a4; color: #222; cursor: pointer; }
 #octaveControls button:disabled { opacity: .35; cursor: default; transform: none; box-shadow: none; }
 
 #cantusHighlightControl:not([hidden]) {

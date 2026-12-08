@@ -146,7 +146,7 @@ console.log('rendering with pageWidth:', pageWidth);
       rect.setAttribute('y', y - (bottom - y) / 8);
       rect.setAttribute('width', right - x);
       rect.setAttribute('height', (bottom - y) * 1.25);
-      rect.setAttribute('fill', '#f8edc7');
+      rect.setAttribute('fill', '#ffebaf');
       rect.setAttribute('pointer-events', 'none');
       staff.insertBefore(rect, staff.firstChild);
     }
