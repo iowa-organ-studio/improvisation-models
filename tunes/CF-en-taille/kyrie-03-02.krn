@@ -1,0 +1,53 @@
+!!! Title: Ave Maris Stella
+!!! Title: Kyrie
+!!! Number: 3
+!!! Level: 2
+!!! Voices: 5
+**kern	**kern	**kern	**kern	**kern
+*staff5	*staff4	*staff3	*staff2	*staff1
+*clefF4	*clefF4	*clefF4	*clefG2	*clefG2
+*k[b-]	*k[b-]	*k[b-]	*k[b-]	*k[b-]
+*met(c|)	*met(c|)	*met(c|)	*met(c|)	*met(c|)
+*d:	*d:	*d:	*d:	*d:
+=10	=10	=10	=10	=10
+4.D	2.A	1A	4.f#	1dd
+8D	.	.	8g	.
+.	.	.	8qqg(	.
+8FF#L	.	.	2a)W	.
+8FF#	.	.	.	.
+8GG	8B-L	.	.	.
+8AAJ	8cJ	.	.	.
+=11	=11	=11	=11	=11
+4BB-	1B-	1G	2.d	1dd[
+8CL	.	.	.	.
+8BB-J	.	.	.	.
+4AA	.	.	.	.
+4GG	.	.	4e	.
+=12	=12	=12	=12	=12
+.	.	.	8qqe(	.
+4D	4.A	1F	4.f)	2dd]
+8CL	.	.	.	.
+8BB-J	8B-	.	8g	.
+.	.	.	8qqg(	.
+2AA	2c	.	2a[)W	2cc
+=13	=13	=13	=13	=13
+4BB-	2B-	1D	4a]	2dd[
+4GG	.	.	4g	.
+2D[	2A	.	2f[M	4.dd]
+.	.	.	.	8cc
+=14	=14	=14	=14	=14
+.	8qqA(	.	.	8qqcc(
+2D]	2G#)	1E	2f]	2b)
+4C	2A	.	2e[	2ccw
+8BBL	.	.	.	.
+8AAJ	.	.	.	.
+=15	=15	=15	=15	=15
+2GG#	2B	1E	1e]	4.b
+.	.	.	.	16ccL
+.	.	.	.	16ddJ
+.	.	.	.	8qqdd(
+2AA	2A	.	.	2cc)
+=16	=16	=16	=16	=16
+2E	2B	2G	2e	2bm
+*-	*-	*-	*-	*-
+!!!system-decoration: {(s1,s2)},s3,{(s4,s5)}
