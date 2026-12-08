@@ -33,6 +33,14 @@
       "url": "https://iowa-organ-studio.github.io/magnificat-fugues/"
     },
     {
+      "type": "model",
+      "title": "Unmeasured Preludes",
+      "description": "Turn a figured bass into a free, unmeasured harpsichord prelude.",
+      "musicImage": "img/music/unmeasuredprelude.png",
+      "composerImage": "img/composers/danglebert.png",
+      "model": "Unmeasured-Prelude"
+    },
+    {
       "type": "collection",
       "title": "Pachelbel Aria Variations",
       "description": "Turn a simple harmonic template into a variation set.",

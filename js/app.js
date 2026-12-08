@@ -32,9 +32,6 @@ let altoClef = 'treble';
 let fbAnalysisRows = [];
 let allowMajor = true;
 let allowMinor = true;
-const isCantusEnTaille = currentModel === 'CF-en-taille';
-const enabledVoiceCounts = new Set([4, 5]);
-let octaveOffset = 0;
 
 let enabledVenetianTones =
     new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -49,6 +46,15 @@ let phraseAccidentalCountCache = {};
 let phraseFinalCache = {};
 
 
+
+// Models whose LilyPond SVGs live in signature-named key folders
+// (15 major-key signatures x wide/medium/narrow x stage1/stage5):
+// Venetian Toccata, plus any model with
+// "lilypondSignatureKeys": true in its config.json.
+function usesSignatureKeys() {
+    return currentModel === 'Venetian-Toccata' ||
+        config.lilypondSignatureKeys === true;
+}
 
 // ------------------- INIT -------------------
 
@@ -105,12 +111,8 @@ async function loadConfig() {
 
     if (level2VerovioClefControls) {
         level2VerovioClefControls.style.display =
-            (isLilypondLevel2 || isCantusEnTaille) ? 'none' : '';
+            isLilypondLevel2 ? 'none' : '';
     }
-    document.body.classList.toggle('cf-en-taille', isCantusEnTaille);
-    document.getElementById('cantusHighlightControl').hidden = !isCantusEnTaille;
-    document.getElementById('octaveControls').hidden = !isCantusEnTaille;
-    document.getElementById('voiceFilterControls').hidden = !isCantusEnTaille;
 }
 
 
@@ -208,12 +210,7 @@ function randomPhrase() {
                 phraseKeyCache[family];
 
             if (!krn) {
-                return !isCantusEnTaille;
-            }
-
-            if (isCantusEnTaille) {
-                const voices = Number(krn.match(/^!!!\s*Voices:\s*([45])\s*$/mi)?.[1]);
-                if (!enabledVoiceCounts.has(voices)) return false;
+                return true;
             }
 
             const parsed =
@@ -238,7 +235,6 @@ function randomPhrase() {
 
     if (!filtered.length) {
 
-        if (isCantusEnTaille) return null;
         return phrases[
             Math.floor(
                 Math.random() * phrases.length
@@ -282,7 +278,7 @@ async function loadFamily(family) {
 
 
     if (
-        currentModel === 'Venetian-Toccata'
+        usesSignatureKeys()
     ) {
 
         venetianSourceFinal =
@@ -584,7 +580,7 @@ function getVenetianTargetKeySignatureInfo(
 ) {
 
     if (
-        currentModel !== 'Venetian-Toccata' ||
+        !usesSignatureKeys() ||
         !venetianSourceFinal ||
         !venetianSourceLilypondKey
     ) {
@@ -648,7 +644,7 @@ function normalizeVenetianTargetTonic(
 ) {
 
     if (
-        currentModel !== 'Venetian-Toccata'
+        !usesSignatureKeys()
     ) {
         return targetFinal;
     }
@@ -709,7 +705,7 @@ function getMajorKeySignatureInfo(
 function getVenetianLevel2Tonic() {
 
     if (
-        currentModel !== 'Venetian-Toccata'
+        !usesSignatureKeys()
     ) {
         return currentTargetTonic;
     }
@@ -1067,7 +1063,7 @@ const STEPPER_VENETIAN = [
 function stepCurrentTonic(direction) {
 
     const list =
-        currentModel === 'Venetian-Toccata'
+        usesSignatureKeys()
             ? STEPPER_VENETIAN
             : (
                 originalKeyMode === 'minor'
@@ -1082,7 +1078,7 @@ function stepCurrentTonic(direction) {
     // located by pitch class so stepping continues from it.
     if (
         index < 0 &&
-        currentModel === 'Venetian-Toccata'
+        usesSignatureKeys()
     ) {
         const pc = pitchClass(currentTargetTonic);
 
@@ -1226,7 +1222,7 @@ function toggleEnharmonic() {
 
     let map;
 
-    if (currentModel === 'Venetian-Toccata') {
+    if (usesSignatureKeys()) {
 
         // Switch to the next enharmonic spelling of the final that
         // has a usable LilyPond key (e.g. Eb <-> D#, Db <-> C#).
@@ -1338,68 +1334,6 @@ function wireScaleSpacing(prefix) {
 
 
 // ------------------- RENDER -------------------
-function shiftCantusOctave(text) {
-    if (!isCantusEnTaille || octaveOffset === 0) return text;
-    let spines = [];
-    return text.split('\n').map(line => {
-        if (!line || line.startsWith('!') || line.startsWith('=')) return line;
-        const fields = line.split('\t');
-        if (line.startsWith('**')) {
-            spines = fields.map(field => field.trim());
-            return line;
-        }
-        if (line.startsWith('*')) {
-            const next = [];
-            for (let i = 0; i < fields.length; i++) {
-                const field = fields[i].trim();
-                if (field === '*^') next.push(spines[i], spines[i]);
-                else if (field === '*v') {
-                    next.push(spines[i]);
-                    while (fields[i + 1]?.trim() === '*v') i++;
-                } else if (field !== '*-') next.push(spines[i]);
-            }
-            spines = next;
-            return line;
-        }
-        return fields.map((field, i) => spines[i] !== '**kern' ? field :
-            field.replace(/([a-g]+|[A-G]+)/g, (pitch) => {
-                const lower = pitch[0] === pitch[0].toLowerCase();
-                const octave = lower ? pitch.length + 3 : 4 - pitch.length;
-                const shifted = octave + octaveOffset;
-                return shifted >= 4
-                    ? pitch[0].toLowerCase().repeat(shifted - 3)
-                    : pitch[0].toUpperCase().repeat(4 - shifted);
-            })
-        ).join('\t');
-    }).join('\n');
-}
-
-function wireCantusControls() {
-    if (!isCantusEnTaille) return;
-    const highlight = document.getElementById('highlightCantus');
-    highlight.addEventListener('change', renderAll);
-    document.getElementById('cantusHighlightControl').addEventListener('click', event => event.stopPropagation());
-    document.querySelectorAll('[data-voices]').forEach(button => {
-        button.addEventListener('click', () => {
-            const count = Number(button.dataset.voices);
-            if (enabledVoiceCounts.has(count)) enabledVoiceCounts.delete(count);
-            else enabledVoiceCounts.add(count);
-            button.classList.toggle('selected', enabledVoiceCounts.has(count));
-            button.setAttribute('aria-pressed', String(enabledVoiceCounts.has(count)));
-        });
-    });
-    const down = document.getElementById('octaveDown');
-    const up = document.getElementById('octaveUp');
-    function step(direction) {
-        octaveOffset = Math.max(-1, Math.min(1, octaveOffset + direction));
-        down.disabled = octaveOffset === -1;
-        up.disabled = octaveOffset === 1;
-        renderAll();
-    }
-    down.addEventListener('click', () => step(-1));
-    up.addEventListener('click', () => step(1));
-}
-
 function renderAll() {
 
     // LEVEL 0
@@ -1409,7 +1343,7 @@ function renderAll() {
 
         renderKrn(
             toolkit0,
-            shiftCantusOctave(level0Text),
+            level0Text,
             document.getElementById('level0'),
             {
                 scale: getNumber('l0ScaleValue'),
@@ -1435,7 +1369,7 @@ function renderAll() {
 
     renderKrn(
         toolkit1,
-        shiftCantusOctave(transformedKrn),
+        transformedKrn,
         document.getElementById('level1'),
         {
             scale: getNumber('l1ScaleValue'),
@@ -1458,22 +1392,23 @@ function renderAll() {
             container: level2Container,
             currentModel,
             phraseId: currentPhraseId,
-            tonic: lilypondLevel2Tonic
+            tonic: lilypondLevel2Tonic,
+            responsive: usesSignatureKeys(),
+            octaveButtons: config.lilypondOctaveButtons === true
         });
 
     } else {
 
         const level2Display =
-            isCantusEnTaille ? level2Text : buildLevel2ClefOverrideKrn();
+            buildLevel2ClefOverrideKrn();
 
         renderKrn(
             toolkit2,
-            shiftCantusOctave(level2Display),
+            level2Display,
             level2Container,
             {
                 scale: getNumber('l2ScaleValue'),
-                spacing: getNumber('l2SpacingValue'),
-                highlightCantus: isCantusEnTaille && document.getElementById('highlightCantus').checked
+                spacing: getNumber('l2SpacingValue')
             },
             computeVerovioTranspose()
         );
@@ -1484,15 +1419,6 @@ async function newPhrase(recordPractice = true) {
 
     const family = randomPhrase();
 
-    if (!family) {
-        if (isCantusEnTaille) window.alert("No phrase matches the selected filters.");
-        return;
-    }
-    if (isCantusEnTaille) {
-        octaveOffset = 0;
-        document.getElementById('octaveDown').disabled = false;
-        document.getElementById('octaveUp').disabled = false;
-    }
     await loadFamily(family);
     chooseRandomTargetKey();
     updateKeyPill();
@@ -1849,6 +1775,14 @@ function wireModeButtons() {
         return;
     }
 
+    // Signature-key models that are not the Venetian Toccata have
+    // no major/minor or tone filter: the key set is the 15 signatures.
+    if (config.lilypondSignatureKeys === true &&
+        currentModel !== 'Venetian-Toccata') {
+        card.style.display = 'none';
+        return;
+    }
+
     if (currentModel === 'Venetian-Toccata') {
 
         card.innerHTML = '';
@@ -1970,7 +1904,7 @@ function closeHelp() {
 function chooseRandomTargetKey() {
 
     if (
-        currentModel === 'Venetian-Toccata'
+        usesSignatureKeys()
     ) {
 
         // All 15 major keys that have SVGs, filtered by the
@@ -2125,7 +2059,6 @@ console.log('Toolkit 2 created');
     syncClefRadios();
     wireKeyButtons();
     wireModeButtons();
-    wireCantusControls();
     wireDifficultyButtons();
     refreshKeyButtonsUI();
     wireFbModeButtons();

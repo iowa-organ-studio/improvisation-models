@@ -1,6 +1,7 @@
 
 let historicalSliderValue = 0;
 let lilypondViewWidth = 100;
+let lilypondOctaveUp = false;
 
 // Keep one active observer per rendered container.
 // A new phrase replaces its DOM.
@@ -34,7 +35,9 @@ export function renderLilypondLevel2({
     container,
     currentModel,
     phraseId,
-    tonic
+    tonic,
+    responsive = false,
+    octaveButtons = false
 }) {
     console.log('LilyPond Level 2 renderer request:', {
         currentModel,
@@ -67,7 +70,8 @@ export function renderLilypondLevel2({
     const basePath =
         `./tunes/${currentModel}/lilypond/${phraseId}/${lilypondKeyFolder}`;
 
-    const isVenetian = currentModel === 'Venetian-Toccata';
+    const isVenetian =
+        currentModel === 'Venetian-Toccata' || responsive;
 
     let viewWidth = lilypondViewWidth;
 
@@ -91,6 +95,13 @@ export function renderLilypondLevel2({
                     class="lilypond-size-plus"
                 >+</button>
             </div>
+
+            ${octaveButtons ? `
+            <div class="lilypond-octave-control">
+                <button type="button" class="lilypond-octave-up">8va+</button>
+                <button type="button" class="lilypond-octave-down">8va−</button>
+            </div>
+            ` : ''}
 
             <div class="lilypond-slider">
                 <span>Modern</span>
@@ -151,6 +162,13 @@ export function renderLilypondLevel2({
     const sizeValue =
         container.querySelector('.lilypond-size-value');
 
+    const octaveUpBtn =
+        container.querySelector('.lilypond-octave-up');
+
+    const octaveDownBtn =
+        container.querySelector('.lilypond-octave-down');
+
+    let currentOctave = null;
     let currentLayout = null;
     let initialFrame = null;
     let initialRetryFrame = null;
@@ -181,18 +199,23 @@ export function renderLilypondLevel2({
                 ? layoutForWidth(availableWidth)
                 : null;
 
-        // Do not reload the SVGs unless the layout changes.
-        if (layout === currentLayout) return;
+        // Do not reload the SVGs unless the layout or octave changes.
+        const octaveKey = lilypondOctaveUp ? 'up' : 'normal';
+        if (layout === currentLayout &&
+            octaveKey === currentOctave) return;
 
         currentLayout = layout;
+        currentOctave = octaveKey;
 
         const path =
             layout
                 ? `${basePath}/${layout}`
                 : basePath;
 
-        stage1.src = `${path}/stage1.svg`;
-        stage5.src = `${path}/stage5.svg`;
+        const suffix = (octaveButtons && lilypondOctaveUp) ? '-8va' : '';
+
+        stage1.src = `${path}/stage1${suffix}.svg`;
+        stage5.src = `${path}/stage5${suffix}.svg`;
 
         console.log(
             'LilyPond SVG layout:',
@@ -234,6 +257,31 @@ export function renderLilypondLevel2({
     // -----------------------------------------
 
     slider.addEventListener('input', updateOpacity);
+
+    // 8va+ is pressable once; 8va- is only enabled after 8va+.
+    function updateOctaveButtons() {
+        if (!octaveUpBtn || !octaveDownBtn) return;
+        octaveUpBtn.disabled = lilypondOctaveUp;
+        octaveDownBtn.disabled = !lilypondOctaveUp;
+        for (const b of [octaveUpBtn, octaveDownBtn]) {
+            b.style.opacity = b.disabled ? '0.35' : '1';
+            b.style.cursor = b.disabled ? 'not-allowed' : 'pointer';
+        }
+    }
+
+    if (octaveUpBtn && octaveDownBtn) {
+        octaveUpBtn.addEventListener('click', () => {
+            lilypondOctaveUp = true;
+            updateOctaveButtons();
+            updateSources();
+        });
+        octaveDownBtn.addEventListener('click', () => {
+            lilypondOctaveUp = false;
+            updateOctaveButtons();
+            updateSources();
+        });
+        updateOctaveButtons();
+    }
 
     sizeMinus.addEventListener('click', () => {
 

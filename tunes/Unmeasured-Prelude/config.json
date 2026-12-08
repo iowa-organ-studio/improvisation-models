@@ -1,0 +1,12 @@
+{
+  "name": "d'Anglebert Unmeasured Prelude",
+  "heroMusicImage": "img/music/unmeasuredprelude.png",
+  "heroComposerImage": "img/composers/danglebert.png",
+  "levels": [
+    1,
+    2
+  ],
+  "level2Renderer": "lilypond",
+  "lilypondSignatureKeys": true,
+  "lilypondOctaveButtons": true
+}
