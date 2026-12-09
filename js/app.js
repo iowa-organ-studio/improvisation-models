@@ -51,6 +51,16 @@ let enabledVoiceCounts = new Set([4, 5]);
 let cfOctaveUp = false;
 let highlightCantus = true;
 
+// Verovio models with +8va / -8va buttons and fixed clefs are opted in
+// through config.json: "verovioOctaveButtons": true, "fixedClefs": true.
+function usesVerovioOctave() {
+    return isCfEnTaille() || config.verovioOctaveButtons === true;
+}
+
+function usesFixedClefs() {
+    return isCfEnTaille() || config.fixedClefs === true;
+}
+
 function isCfEnTaille() {
     return currentModel === 'CF-en-taille';
 }
@@ -1450,7 +1460,7 @@ function renderAll() {
 
         renderKrn(
             toolkit2,
-            isCfEnTaille() && cfOctaveUp
+            usesVerovioOctave() && cfOctaveUp
                 ? shiftKernUpOctave(level2Display)
                 : level2Display,
             level2Container,
@@ -1639,6 +1649,10 @@ function buildLevel2ClefOverrideKrn() {
 
     if (isCfEnTaille()) {
         return enforceCfClefs(level2Text);
+    }
+
+    if (usesFixedClefs()) {
+        return level2Text;
     }
 
     const lines = level2Text.split(/\r?\n/);
@@ -1846,39 +1860,7 @@ function enforceCfClefs(krnText) {
     }).join('\n');
 }
 
-function wireCfEnTailleControls() {
-
-    const on = isCfEnTaille();
-
-    document.body.classList.toggle('cf-en-taille', on);
-
-    const voiceCard = document.getElementById('voiceFilterControls');
-    const octaveCard = document.getElementById('octaveControls');
-    const highlightLabel = document.getElementById('cantusHighlightControl');
-
-    if (voiceCard) voiceCard.hidden = !on;
-    if (octaveCard) octaveCard.hidden = !on;
-    if (highlightLabel) highlightLabel.hidden = !on;
-
-    if (!on) return;
-
-    // No clef changers for this model: the clefs are fixed.
-    const clefBar = document.getElementById('level2VerovioClefControls');
-    if (clefBar) clefBar.style.display = 'none';
-
-    // Voice-count buttons replace Major / Minor for this model.
-    const modeCard = document.getElementById('modeFilterCard');
-    if (modeCard) modeCard.style.display = 'none';
-
-    voiceCard.querySelectorAll('button[data-voices]').forEach(btn => {
-        const n = Number(btn.dataset.voices);
-        btn.addEventListener('click', () => {
-            if (enabledVoiceCounts.has(n)) enabledVoiceCounts.delete(n);
-            else enabledVoiceCounts.add(n);
-            btn.classList.toggle('selected', enabledVoiceCounts.has(n));
-            btn.setAttribute('aria-pressed', String(enabledVoiceCounts.has(n)));
-        });
-    });
+function wireVerovioOctave() {
 
     // +8va is pressable once; -8va only after +8va (as in the unmeasured preludes).
     const up = document.getElementById('octaveUp');
@@ -1904,6 +1886,46 @@ function wireCfEnTailleControls() {
     });
 
     refreshOctave();
+
+}
+
+function wireCfEnTailleControls() {
+
+    const on = isCfEnTaille();
+
+    document.body.classList.toggle('cf-en-taille', on);
+
+    const voiceCard = document.getElementById('voiceFilterControls');
+    const octaveCard = document.getElementById('octaveControls');
+    const highlightLabel = document.getElementById('cantusHighlightControl');
+
+    if (voiceCard) voiceCard.hidden = !on;
+    if (octaveCard) octaveCard.hidden = !usesVerovioOctave();
+    if (highlightLabel) highlightLabel.hidden = !on;
+
+    // No clef changers for these models: the clefs are fixed.
+    if (usesFixedClefs()) {
+        const clefBar = document.getElementById('level2VerovioClefControls');
+        if (clefBar) clefBar.style.display = 'none';
+    }
+
+    if (usesVerovioOctave()) wireVerovioOctave();
+
+    if (!on) return;
+
+    // Voice-count buttons replace Major / Minor for this model.
+    const modeCard = document.getElementById('modeFilterCard');
+    if (modeCard) modeCard.style.display = 'none';
+
+    voiceCard.querySelectorAll('button[data-voices]').forEach(btn => {
+        const n = Number(btn.dataset.voices);
+        btn.addEventListener('click', () => {
+            if (enabledVoiceCounts.has(n)) enabledVoiceCounts.delete(n);
+            else enabledVoiceCounts.add(n);
+            btn.classList.toggle('selected', enabledVoiceCounts.has(n));
+            btn.setAttribute('aria-pressed', String(enabledVoiceCounts.has(n)));
+        });
+    });
 
     const box = document.getElementById('highlightCantus');
     box.checked = highlightCantus;

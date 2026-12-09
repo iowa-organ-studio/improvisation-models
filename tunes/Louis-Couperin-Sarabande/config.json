@@ -1,0 +1,8 @@
+{
+  "name": "Louis Couperin Sarabande",
+  "heroMusicImage": "img/music/louis-sarabande.png",
+  "heroComposerImage": "img/composers/louis-couperin.png",
+  "levels": [1, 2],
+  "fixedClefs": true,
+  "verovioOctaveButtons": true
+}

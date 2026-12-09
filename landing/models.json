@@ -58,6 +58,14 @@
     },
     {
       "type": "model",
+      "title": "Louis Couperin Sarabande",
+      "description": "Turn a figured bass into a French harpsichord sarabande.",
+      "musicImage": "img/music/louis-sarabande.png",
+      "composerImage": "img/composers/louis-couperin.png",
+      "model": "Louis-Couperin-Sarabande"
+    },
+    {
+      "type": "model",
       "title": "French Tierce en Taille",
       "description": "The most expressive keyboard genre",
       "musicImage": "img/music/tierce.png",
