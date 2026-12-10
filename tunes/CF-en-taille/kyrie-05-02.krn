@@ -1,0 +1,44 @@
+!!! Title: Kyrie
+!!! Number: 5
+!!! Level: 2
+!!! Voices: 5
+**kern	**kern	**kern	**kern	**kern
+*staff5	*staff4	*staff3	*staff2	*staff1
+*clefF4	*clefF4	*clefF4	*clefG2	*clefG2
+*k[b-]	*k[b-]	*k[b-]	*k[b-]	*k[b-]
+*met(c|)	*met(c|)	*met(c|)	*met(c|)	*met(c|)
+*d:	*d:	*d:	*d:	*d:
+=19	=19	=19	=19	=19
+2.C	1G	1E	2e	4.cc
+.	.	.	.	8dd
+.	.	.	.	8qqdd(
+.	.	.	2g	4ee)
+4D	.	.	.	8ddLM
+.	.	.	.	8ccJ
+=20	=20	=20	=20	=20
+2E	1G	1G	1g	4.bm
+.	.	.	.	16ccL
+.	.	.	.	16aJ
+.	.	.	.	8qqa(
+2EE	.	.	.	4.b-)w
+.	.	.	.	8cc
+=21	=21	=21	=21	=21
+2.FF	1A[	1F	4c	2am
+.	.	.	8fL	.
+.	.	.	8gJ	.
+.	.	.	8qqg(	.
+.	.	.	2a)W	2dd[
+4GG	.	.	.	.
+=22	=22	=22	=22	=22
+2.AA	1A_	1E	1a[	2dd]
+.	.	.	.	2cc
+4GG	.	.	.	.
+=23	=23	=23	=23	=23
+2FF#	2A]	1D	2a]	4.cc
+.	.	.	.	8dd
+2GG	2G[	.	2d	4.bm
+.	.	.	.	8cc
+=24	=24	=24	=24	=24
+2C	2G]	2E	2c	2cc
+*-	*-	*-	*-	*-
+!!!system-decoration: {(s1,s2)},s3,{(s4,s5)}
