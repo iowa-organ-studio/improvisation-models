@@ -1,0 +1,34 @@
+!!! Title: Kyrie
+!!! Number: 4
+!!! Level: 2
+!!! Voices: 5
+**kern	**kern	**kern	**kern	**kern
+*staff5	*staff4	*staff3	*staff2	*staff1
+*clefF4	*clefF4	*clefF4	*clefG2	*clefG2
+*k[b-]	*k[b-]	*k[b-]	*k[b-]	*k[b-]
+*met(c|)	*met(c|)	*met(c|)	*met(c|)	*met(c|)
+*d:	*d:	*d:	*d:	*d:
+=16	=1	=1	=1	=1
+2.E	1B	1G	4.e	2.bm
+.	.	.	8f#	.
+.	.	.	8qqf#(	.
+.	.	.	2g[)	.
+4D	.	.	.	16bL
+.	.	.	.	16cc
+.	.	.	.	16cc
+.	.	.	.	16bJ
+=17	=2	=2	=2	=2
+2C#	2e	1A	2g]	1a
+4D	2A	.	2f#	.
+4C	.	.	.	.
+=18	=3	=3	=3	=3
+1BB	1G[	1D	4.gW	4b
+.	.	.	.	4cc
+.	.	.	8a	.
+.	.	.	4gM	2dd
+.	.	.	4f	.
+=19	=4	=4	=4	=4
+.	.	.	8qqf(	.
+2C	2G]	2E	2e)	2cc
+*-	*-	*-	*-	*-
+!!!system-decoration: {(s1,s2)},s3,{(s4,s5)}
