@@ -48,6 +48,15 @@ let phraseVoicesCache = {};
 
 // French Cantus Firmus en taille controls
 let enabledVoiceCounts = new Set([4, 5]);
+
+// Unmeasured preludes: composer filter, keyed by a normalized
+// !!! Composer: header (lowercase letters only, e.g. "danglebert").
+let enabledComposers = new Set(['danglebert', 'leroux']);
+let phraseComposerCache = {};
+
+function normalizeComposer(name) {
+    return String(name || '').toLowerCase().replace(/[^a-z]/g, '');
+}
 let cfOctaveUp = false;
 let highlightCantus = true;
 
@@ -170,6 +179,7 @@ async function loadPhrases() {
     phraseAccidentalCountCache = {};
     phraseFinalCache = {};
     phraseVoicesCache = {};
+    phraseComposerCache = {};
 
     for (const family of phrases) {
 
@@ -185,6 +195,10 @@ async function loadPhrases() {
 
             const vm = text.match(/^!!!\s*Voices:\s*(\d+)/m);
             phraseVoicesCache[family] = vm ? Number(vm[1]) : null;
+
+            const cm = text.match(/^!!!\s*Composer:\s*(.*)$/mi);
+            phraseComposerCache[family] =
+                cm ? normalizeComposer(cm[1]) : null;
 
             if (currentModel === 'Venetian-Toccata') {
 
@@ -222,6 +236,18 @@ function randomPhrase() {
         });
 
         const pool = byVoices.length ? byVoices : phrases;
+
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    if (currentModel === 'Unmeasured-Prelude') {
+
+        const byComposer = phrases.filter(family => {
+            const c = phraseComposerCache[family];
+            return !c || enabledComposers.has(c);
+        });
+
+        const pool = byComposer.length ? byComposer : phrases;
 
         return pool[Math.floor(Math.random() * pool.length)];
     }
@@ -1257,10 +1283,16 @@ if (currentModel === 'Venetian-Toccata') {
         return;
     }
 
+    // Unmeasured preludes: prefix the composer from the krn header.
+    const composer =
+        currentModel === 'Unmeasured-Prelude'
+            ? (level1Text.match(/^!!!\s*Composer:\s*(.*)$/mi)?.[1] || '').trim()
+            : '';
+
     document.getElementById(
         'phraseDisplay'
     ).textContent =
-        `${info.title} Phrase ${info.number}`;
+        `${composer ? composer + ' ' : ''}${info.title} Phrase ${info.number}`;
 }
 const ENHARMONIC_MAJOR = {
     'Db': 'C#', 'C#': 'Db',
@@ -1935,6 +1967,35 @@ function wireCfEnTailleControls() {
     });
 }
 
+function wireComposerButtons() {
+
+    const card = document.getElementById('composerFilterControls');
+
+    if (!card) return;
+
+    const on = currentModel === 'Unmeasured-Prelude';
+
+    card.hidden = !on;
+
+    if (!on) return;
+
+    card.querySelectorAll('button[data-composer]').forEach(btn => {
+        const key = btn.dataset.composer;
+        btn.addEventListener('click', () => {
+            if (enabledComposers.has(key)) {
+                // Keep at least one composer on.
+                if (enabledComposers.size === 1) return;
+                enabledComposers.delete(key);
+            } else {
+                enabledComposers.add(key);
+            }
+            btn.classList.toggle('selected', enabledComposers.has(key));
+            btn.setAttribute(
+                'aria-pressed', String(enabledComposers.has(key)));
+        });
+    });
+}
+
 function wireModeButtons() {
 
     const card =
@@ -2228,6 +2289,7 @@ console.log('Toolkit 2 created');
     syncClefRadios();
     wireKeyButtons();
     wireModeButtons();
+    wireComposerButtons();
     wireCfEnTailleControls();
     wireDifficultyButtons();
     refreshKeyButtonsUI();

@@ -423,3 +423,78 @@ body.landing-page {
     font-size: clamp(32px, 5vw, 44px);
     line-height: 0.95;
 }
+
+/* =====================================================
+   INSTRUMENT CHOOSER
+===================================================== */
+
+.instrument-container {
+    width: min(1000px, calc(100% - 40px));
+    margin: 0 auto 60px auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+}
+
+.instrument-card {
+    position: relative;
+    flex: 1 1 380px;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+    border-radius: 28px;
+    overflow: hidden;
+    background: radial-gradient(circle at top left, #1f1f1f 0%, #111 45%, #070707 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.instrument-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,0.18);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+}
+
+.instrument-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    object-position: center top;
+    display: block;
+}
+
+.instrument-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 8px 0 10px 0;
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 5vw, 34px);
+    font-weight: 600;
+    background: rgba(120, 120, 120, 0.55);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    color: #555;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Keep the whole organ above the label band. */
+.instrument-organ img {
+    padding-bottom: 60px;
+}

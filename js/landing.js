@@ -18,9 +18,19 @@ async function init() {
     return;
   }
 
+  const params = new URLSearchParams(window.location.search);
+  const instrument = params.get('instrument') === 'keyboard' ? 'keyboard' : 'organ';
+
+  const heading = document.getElementById('pageHeading');
+  if (heading) {
+    heading.textContent = instrument === 'keyboard'
+      ? 'Keyboard Models for Improvisation'
+      : 'Organ Models for Improvisation';
+  }
+
   let html = '';
 
-  data.models.forEach(item => {
+  data.models.filter(item => item.instrument === instrument).forEach(item => {
     let href;
     let buttonText;
 

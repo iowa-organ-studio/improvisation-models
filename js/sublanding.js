@@ -7,7 +7,7 @@ function showError(message) {
     p.style.cssText = "text-align:center;padding:24px;";
     p.textContent = message + " ";
     const a = document.createElement("a");
-    a.href = "index.html";
+    a.href = "models.html?instrument=keyboard";
     a.textContent = "Back to all models";
     p.append(a);
     container.append(p);
