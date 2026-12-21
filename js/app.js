@@ -1215,6 +1215,14 @@ function computeVerovioTranspose() {
     return pname + accid;
 }
 
+// Only a "b" right after a note letter is a flat ("bb" -> "b♭"); a lone
+// "b" is the note B itself.
+function prettyTonic(tonic) {
+    return tonic
+        .replace(/(?<=[A-Ga-g])b/g, '♭')
+        .replace(/#/g, '♯');
+}
+
 function updateKeyPill() {
 
     if (currentModel === 'Venetian-Toccata') {
@@ -1222,10 +1230,7 @@ function updateKeyPill() {
         const info =
             parsePhraseInfo(level1Text);
 
-        const final =
-            currentTargetTonic
-                .replace(/b/g, '♭')
-                .replace(/#/g, '♯');
+        const final = prettyTonic(currentTargetTonic);
 
         if (info.tone) {
 
@@ -1238,10 +1243,7 @@ function updateKeyPill() {
         }
     }
 
-    const prettyKey =
-        currentTargetTonic
-            .replace(/b/g, '♭')
-            .replace(/#/g, '♯');
+    const prettyKey = prettyTonic(currentTargetTonic);
 
     document.getElementById(
         'keyDisplay'

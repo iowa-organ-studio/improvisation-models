@@ -228,6 +228,8 @@ export function buildNewFigure(original, newNotes, fbMode = FB_MODE) {
     if (/[\/|\\]/.test(original)) return original;
 
     const accs = newNotes.split(' ').map(n => n.slice(1));
+    // accs is indexed by every numeral in order (including ones with no
+    // attached accidental, e.g. the "7" in "7 5#"), so advance per numeral.
     let explicitIndex = 0;
 
     const hasStandalone = /(?<!\d)(--|##|#|-|n)(?!\d)/.test(original);
@@ -235,7 +237,8 @@ export function buildNewFigure(original, newNotes, fbMode = FB_MODE) {
     const standaloneIndex = hasStandalone ? explicitCount : -1;
 
     let result = original.replace(/(\d+)(--|##|#|-|n)?/g, (_, num, attachedAcc) => {
-        const consumedAcc = attachedAcc ? (accs[explicitIndex++] || 'n') : '';
+        const idx = explicitIndex++;
+        const consumedAcc = attachedAcc ? (accs[idx] || 'n') : '';
 
         // Historic mode: a literal "5-" token always passes through unchanged,
         // even when it's part of a multi-token figure like "7n 5-"
