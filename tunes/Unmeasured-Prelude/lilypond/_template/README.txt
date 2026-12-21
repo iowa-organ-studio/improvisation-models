@@ -11,3 +11,11 @@ Output:  ..\DAnglebert-Gminor-01\<key>\<wide|medium|narrow>\stage1.svg / stage5.
 
 Layout widths / horizontal spacing are in $Layouts at the top of the loop section of generate.ps1.
 Line breaks are automatic (invisible \bar "" points in the "brk" voice); custodes are drawn at line ends.
+
+LeRoux-Dminor-02: wrong key in the generated SVGs
+
+Symptom: the trainer said E minor, but the SVG showed G minor.
+Cause: generate.ps1 treats the folder names (c, e, g, …) as major keys. Minor phrases must therefore use their relative major as the source pitch in \transpose SOURCE SOURCE. LeRoux-Dminor-02 had \transpose d d instead of the relative major, F.
+Fix: change it to \transpose f f on both lines (the treble and bass staves). The same rule gives bes bes for G minor and f f for D minor. A major key uses its own tonic, such as g g.
+Octave: I briefly shifted the notes down an octave because the phrase looked high. That pushed the low keys too low, so I reverted it. The generator already takes the shortest route to each key, so leave the notes at their original register.
+Regenerate: run .\generate.ps1 LeRoux-Dminor-02 from tunes/Unmeasured-Prelude/lilypond/_template. Don't run two generations of the same phrase at once, because they share one temp folder and collide.
