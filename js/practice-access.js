@@ -38,9 +38,9 @@ async function signInUid(uid){uid=uid.trim();if(!/^\d{8}$/.test(uid)){status('En
 el('pa-form').onsubmit=e=>{e.preventDefault();if(!ready){status('Connecting...');return;}signInUid(el('pa-uid').value);};
 el('pa-logout').onclick=()=>{localStorage.removeItem(UID_KEY);cancelCreditTimer();activeAttempt=null;display(null);status('');};
 onAuthStateChanged(auth,async user=>{if(!user){try{await signInAnonymously(auth);}catch(e){console.error(e);status('Firebase authentication unavailable.');}return;}ready=true;const uid=localStorage.getItem(UID_KEY);if(uid)await signInUid(uid);else display(null);});
-// Practice is credited only after a continuous 60-second phrase attempt.
+// Practice is credited only after a continuous 28-second phrase attempt.
 // The initial phrase and every New Phrase event follow the same lifecycle.
-const MIN_SECONDS=60;
+const MIN_SECONDS=28;
 let activeAttempt=null;
 let creditTimer=null;
 function elapsed(attempt){return Math.min(CAP,Math.max(0,Math.floor(((attempt.endedAt||Date.now())-attempt.startedAt)/1000)));}
