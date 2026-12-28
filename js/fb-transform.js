@@ -68,6 +68,9 @@ const KEY_SIGNATURES = {
     'f minor': { B: '-', E: '-', A: '-', D: '-' },
     'bb minor': { B: '-', E: '-', A: '-', D: '-', G: '-' },
     'eb minor': { B: '-', E: '-', A: '-', D: '-', G: '-', C: '-' },
+    // Db final is notated with the 6-flat (Eb minor) signature in the Venetian
+    // tunes; a true Db minor (8 flats) has no usable signature here.
+    'db minor': { B: '-', E: '-', A: '-', D: '-', G: '-', C: '-' },
     'ab minor': { B: '-', E: '-', A: '-', D: '-', G: '-', C: '-', F: '-' }
 };
 
